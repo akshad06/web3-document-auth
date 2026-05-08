@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
-import { validateEmail, validatePassword } from "../utils/validators.js";
+import { validateEmail, validatePassword, validateWalletAddress } from "../utils/validators.js";
 
 const createToken = (user) => {
   return jwt.sign(
@@ -12,13 +12,17 @@ const createToken = (user) => {
 };
 
 export const register = async (req, res) => {
-  const { walletAddress, email, name, password, sector, role } = req.body;
+  let { walletAddress, email, name, password, sector, role } = req.body;
+  walletAddress = walletAddress?.trim();
 
   if (!walletAddress || !email || !name || !password) {
     return res.status(400).json({ message: "Missing required fields" });
   }
   if (!validateEmail(email) || !validatePassword(password)) {
     return res.status(400).json({ message: "Invalid email or password format" });
+  }
+  if (!validateWalletAddress(walletAddress)) {
+    return res.status(400).json({ message: "Invalid wallet address. Use a valid Ethereum address, not an ENS name." });
   }
 
   const existingUser = await User.findOne({ $or: [{ email }, { walletAddress }] });

@@ -1,4 +1,5 @@
-import { getContract, getSigner } from "../config/blockchain.js";
+import { getContract } from "../config/blockchain.js";
+import { getAddress } from "ethers";
 
 const contractAbi = [
   {
@@ -33,11 +34,12 @@ const contractAbi = [
   }
 ];
 
-const contract = () => getContract(contractAbi);
+const contract = async () => await getContract(contractAbi);
 
 export const registerDocumentOnChain = async (hash, metadata, owner) => {
-  const contractInstance = contract();
-  const tx = await contractInstance.registerDocument(`0x${hash}`, JSON.stringify(metadata), owner);
+  const contractInstance = await contract();
+  const ownerAddress = getAddress(owner);
+  const tx = await contractInstance.registerDocument(`0x${hash}`, JSON.stringify(metadata), ownerAddress);
   const receipt = await tx.wait();
   return {
     transactionHash: receipt.transactionHash,
@@ -47,7 +49,7 @@ export const registerDocumentOnChain = async (hash, metadata, owner) => {
 };
 
 export const verifyDocumentOnChain = async (hash) => {
-  const contractInstance = contract();
+  const contractInstance = await contract();
   const result = await contractInstance.verifyDocument(`0x${hash}`);
   return result;
 };
