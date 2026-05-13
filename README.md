@@ -1,4 +1,4 @@
-# Web3 Document Auth
+# DocChain
 
 A decentralized document authentication platform for registering, verifying, and validating digital documents using blockchain immutability.
 

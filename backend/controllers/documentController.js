@@ -7,6 +7,16 @@ import { registerDocumentOnChain, verifyDocumentOnChain } from "../services/cont
 
 const uploadsPath = path.resolve("uploads");
 
+const parseMetadata = (metadata) => {
+  if (!metadata) return {};
+  if (typeof metadata === "object") return metadata;
+  try {
+    return JSON.parse(metadata);
+  } catch {
+    return {};
+  }
+};
+
 export const uploadDocument = async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ message: "Document file is required" });
@@ -19,15 +29,19 @@ export const uploadDocument = async (req, res) => {
     return res.status(409).json({ message: "Document already registered" });
   }
 
-  const blockchainResponse = await registerDocumentOnChain(documentHash, req.body.metadata || {}, req.user.walletAddress);
+  const metadata = parseMetadata(req.body.metadata);
+  const blockchainResponse = await registerDocumentOnChain(documentHash, metadata, req.user.walletAddress);
   const document = await Document.create({
     documentHash,
     fileName: req.file.originalname,
+    storedFileName: req.file.filename,
+    filePath: req.file.path,
+    mimeType: req.file.mimetype,
     fileSize: req.file.size,
     owner: req.user.id,
     sector: req.body.sector,
     description: req.body.description,
-    metadata: req.body.metadata || {},
+    metadata,
     blockchainData: {
       transactionHash: blockchainResponse.transactionHash,
       blockNumber: blockchainResponse.blockNumber,
@@ -40,7 +54,10 @@ export const uploadDocument = async (req, res) => {
 };
 
 export const getDocuments = async (req, res) => {
-  const documents = await Document.find({ owner: req.user.id }).sort({ uploadedAt: -1 });
+  const documents = await Document.find({
+    owner: req.user.id,
+    sector: { $ne: "government" },
+  }).sort({ uploadedAt: -1 });
   res.json(documents);
 };
 

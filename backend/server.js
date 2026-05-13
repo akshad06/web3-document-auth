@@ -8,6 +8,8 @@ import "express-async-errors";
 import connectDatabase from "./config/database.js";
 import authRoutes from "./routes/authRoutes.js";
 import documentRoutes from "./routes/documentRoutes.js";
+import governmentDocumentRoutes from "./routes/governmentDocumentRoutes.js";
+import qrRoutes from "./routes/qrRoutes.js";
 import errorHandler from "./middleware/errorHandler.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -24,6 +26,8 @@ app.use("/uploads", express.static("uploads"));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/documents", documentRoutes);
+app.use("/api/government-documents", governmentDocumentRoutes);
+app.use("/api/qr", qrRoutes);
 
 app.get("/", (req, res) => res.json({ status: "ok", service: "web3-document-auth-backend" }));
 

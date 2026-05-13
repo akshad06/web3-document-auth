@@ -14,6 +14,17 @@ const authMiddleware = async (req, res, next) => {
     if (!user) {
       return res.status(401).json({ message: "Unauthorized" });
     }
+    if (payload.sessionId) {
+      const sessions = user.metadata?.activeSessions || [];
+      const session = sessions.find((item) => item.id === payload.sessionId);
+      if (!session) {
+        return res.status(401).json({ message: "Session expired or revoked" });
+      }
+      session.lastActiveAt = new Date();
+      user.metadata = { ...(user.metadata || {}), activeSessions: sessions };
+      user.markModified("metadata");
+      await user.save();
+    }
     req.user = { id: user._id.toString(), walletAddress: user.walletAddress, role: user.role };
     next();
   } catch (error) {
